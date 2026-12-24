@@ -1,0 +1,15 @@
+{
+  "name": "eas-build-windows",
+  "version": "0.1.0",
+  "description": "Run `eas build --local` for Android on Windows, without WSL.",
+  "private": true,
+  "bin": { "eas-build-windows": "bin/eas-build-windows.cjs" },
+  "files": ["bin", "src"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22.13" },
+  "os": ["win32"],
+  "dependencies": {
+    "eas-cli": "28.5.0",
+    "eas-cli-local-build-plugin": "28.5.0"
+  }
+}
