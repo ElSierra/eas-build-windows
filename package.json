@@ -2,6 +2,7 @@
   "name": "eas-build-windows",
   "version": "0.1.0",
   "description": "Run `eas build --local` for Android on Windows, without WSL.",
+  "license": "MIT",
   "private": true,
   "bin": { "eas-build-windows": "bin/eas-build-windows.cjs" },
   "files": ["bin", "src"],

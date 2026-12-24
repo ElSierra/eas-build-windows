@@ -116,3 +116,7 @@ processes that lock those files, so each build tags its own and stops only those
 
 Change both versions in `package.json` to the same number, run `npm install --ignore-scripts`, then
 `npm test`, and finish with a real build.
+
+## Licence
+
+[MIT](LICENSE). This covers the code in this repository, not the Expo packages it installs.
