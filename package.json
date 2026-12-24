@@ -1,6 +1,6 @@
 {
   "name": "eas-build-windows",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run `eas build --local` for Android on Windows, without WSL.",
   "license": "MIT",
   "private": true,

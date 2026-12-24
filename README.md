@@ -60,6 +60,9 @@ It adds `--platform android --local` for you. Other options go to `eas build`.
 | --- | --- |
 | `--env-file <file>` | Loads environment variables before the build. Repeatable. |
 | `--include <file>` | Adds a Git-ignored project file to the build copy. Repeatable. |
+| `--arch <list>` | Builds only these CPU types, such as `arm64-v8a`. Default: your app's own setting. |
+| `--workers <n>` | Sets the number of Gradle workers. Default: half the CPU threads, up to 8. |
+| `--no-build-cache` | Stops Gradle reusing compiled code from earlier builds. |
 | `--jvmargs <args>` | Sets Gradle's JVM arguments. Default: `-Xmx4g -XX:MaxMetaspaceSize=1g` |
 | `--keep` | Keeps the build workspace for debugging. |
 
@@ -72,11 +75,26 @@ eas-build-windows --profile preview --env-file .env.local --include google-servi
 EAS leaves ignored files out of the build. If your app config uses one, leaving it out can also fail
 the build with a "Runtime version mismatch" error, and `--include` fixes that.
 
-To build faster for one modern phone, limit the CPU types:
+## Speed
+
+Native C++ code is compiled once for each CPU type, so the quickest gain is to build only the one you
+need. Current phones use `arm64-v8a`. An app built only for that can crash on launch in an x86
+emulator, which needs `x86_64`:
 
 ```powershell
-$env:GRADLE_OPTS = '-Dorg.gradle.project.reactNativeArchitectures=arm64-v8a'
+eas-build-windows --profile preview --arch arm64-v8a
 ```
+
+Gradle's build cache is on, so Kotlin and Java code that hasn't changed is reused. C++ code is still
+compiled every time, because each build starts in a new folder.
+
+For one Expo SDK 58 app on a Core i7-14700HX:
+
+| Build | Total time |
+| --- | --- |
+| All four CPU types, no cache | 31 minutes |
+| `arm64-v8a`, no cache | 14 minutes |
+| `arm64-v8a`, with a filled cache | 8 minutes |
 
 ## How it works
 

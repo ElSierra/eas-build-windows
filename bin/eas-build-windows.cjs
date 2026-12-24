@@ -15,6 +15,9 @@ Runs "eas build --platform android --local" on Windows, without WSL.
 Options:
   --env-file <file>   Load environment variables before the build. Repeatable.
   --include <file>    Add a Git-ignored project file, such as google-services.json. Repeatable.
+  --arch <list>       Build only these CPU types, such as arm64-v8a. Default: the app's own setting.
+  --workers <n>       Gradle workers. Default: half the CPU threads, up to 8.
+  --no-build-cache    Do not reuse compiled code from earlier builds.
   --jvmargs <args>    Gradle JVM arguments. Default: "-Xmx4g -XX:MaxMetaspaceSize=1g"
   --keep              Keep the build workspace for debugging.
   --help              Show this help.
@@ -85,6 +88,9 @@ async function main(argv) {
         EAS_BUILD_WINDOWS_INCLUDE: JSON.stringify(options.include),
         GRADLE_OPTS: gradleOptions({
           buildId,
+          arch: options.arch,
+          workers: options.workers,
+          buildCache: options.buildCache,
           existing: process.env.GRADLE_OPTS,
           jvmargs: options.jvmargs ?? '-Xmx4g -XX:MaxMetaspaceSize=1g',
         }),

@@ -6,7 +6,11 @@ const path = require('node:path');
 const { mock, test } = require('node:test');
 
 const { widenPlatformGuard } = require('../src/allow-windows.cjs');
-const { gradleOptions, stopGradleProcesses } = require('../src/gradle-processes.cjs');
+const {
+  defaultWorkers,
+  gradleOptions,
+  stopGradleProcesses,
+} = require('../src/gradle-processes.cjs');
 const { parseOptions } = require('../src/options.cjs');
 const {
   assertSupportedJob,
@@ -98,6 +102,24 @@ test('separates its own options from the eas build options', () => {
   assert.throws(() => parseOptions(['--platform', 'ios'], 'C:\\app'), /local Android builds/);
   assert.throws(() => parseOptions(['--include', '..\\secret'], 'C:\\app'), /inside the project/);
   assert.throws(() => parseOptions(['--jvmargs'], 'C:\\app'), /needs a value/);
+});
+
+test('passes speed options to Gradle', () => {
+  const args = ['--arch', 'arm64-v8a,x86_64', '--workers', '6', '--no-build-cache'];
+  const { arch, workers, buildCache } = parseOptions(args, 'C:\\app');
+  const options = gradleOptions({
+    buildId: 'abc123',
+    jvmargs: '-Xmx4g',
+    arch,
+    workers,
+    buildCache,
+  });
+  assert.match(options, /reactNativeArchitectures=arm64-v8a,x86_64 /);
+  assert.match(options, /workers\.max=6 /);
+  assert.match(options, /caching=false /);
+  assert.deepEqual([2, 4, 12, 28].map(defaultWorkers), [2, 2, 6, 8]);
+  assert.throws(() => parseOptions(['--arch', 'arm64'], 'C:\\app'), /comma-separated/);
+  assert.throws(() => parseOptions(['--workers', '0'], 'C:\\app'), /whole number/);
 });
 
 test('copies included files to the same place in the build copy', () => {
